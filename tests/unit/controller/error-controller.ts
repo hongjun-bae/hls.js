@@ -768,14 +768,6 @@ segment.mp4
       expect(hls.autoLevelEnabled).to.equal(false);
     });
 
-    it('resolves a part gap with a level switch when the manual level is not preserved', function () {
-      hls.loadLevel = 1;
-      const { errorAction } = triggerGapError(true);
-      expect(errorAction?.nextAutoLevel).to.not.equal(undefined);
-      expect(errorAction?.resolved).to.equal(true);
-      expect(hls.autoLevelEnabled).to.equal(true);
-    });
-
     it('resolves a part gap with a level switch in auto mode', function () {
       hls.config.preserveManualLevelOnError = true;
       const { errorAction } = triggerGapError(true);

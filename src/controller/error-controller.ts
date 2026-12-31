@@ -420,11 +420,7 @@ export default class ErrorController
         );
       const { type: playlistErrorType, groupId: playlistErrorGroupId } =
         data.context ?? {};
-      const partGapOnManualLevel =
-        errorDetails === ErrorDetails.FRAG_GAP &&
-        !!data.part &&
-        !hls.autoLevelEnabled;
-      for (let i = partGapOnManualLevel ? 0 : levels.length; i--; ) {
+      for (let i = levels.length; i--; ) {
         const candidate = (i + loadLevel) % levels.length;
         if (
           candidate !== loadLevel &&
@@ -441,6 +437,13 @@ export default class ErrorController
           if (
             errorDetails === ErrorDetails.BUFFER_FULL_ERROR &&
             levelCandidate.maxBitrate >= level.maxBitrate
+          ) {
+            continue;
+          }
+          if (
+            errorDetails === ErrorDetails.FRAG_GAP &&
+            data.part &&
+            !hls.autoLevelEnabled
           ) {
             continue;
           }

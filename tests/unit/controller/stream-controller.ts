@@ -1545,6 +1545,8 @@ http://www.example.com/high.m3u8`;
       expect(frag?.sn).to.equal(3);
     });
 
+    const gapParts = (details: LevelDetails) =>
+      details.partList!.filter(({ gap }) => gap).map((part) => part.relurl);
     const loadGapFragment = (details: LevelDetails, sn: number) => {
       const frag = details.fragments[sn];
       sinon.stub(hls, 'latestLevelDetails').get(() => details);
@@ -1559,9 +1561,7 @@ http://www.example.com/high.m3u8`;
         streamController['levels']![0],
         frag.start,
       );
-      return gapError.then(() =>
-        details.partList!.filter(({ gap }) => gap).map((part) => part.relurl),
-      );
+      return gapError.then(() => gapParts(details));
     };
 
     it('skips every part of a refused fragment when the manual level is preserved', async function () {
@@ -1588,6 +1588,25 @@ http://www.example.com/low.m3u8`);
         '2.0.mp4',
         '2.1.mp4',
       ]);
+    });
+
+    it('skips only the part that fails to load', function () {
+      loadManifest(`#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=500000
+http://www.example.com/low.m3u8`);
+      const details = setLevelDetails(4);
+      sinon.stub(hls, 'latestLevelDetails').get(() => details);
+      const frag = (streamController['fragCurrent'] = details.fragments[2]);
+      hls.trigger(Events.ERROR, {
+        type: ErrorTypes.NETWORK_ERROR,
+        details: ErrorDetails.FRAG_LOAD_ERROR,
+        fatal: false,
+        error: new Error('HTTP Error 404'),
+        response: { url: '', data: undefined, code: 404 },
+        frag,
+        part: details.partList![4],
+      });
+      expect(gapParts(details)).to.deep.equal(['2.0.mp4']);
     });
 
     it('keeps the gap across a media detach', function () {

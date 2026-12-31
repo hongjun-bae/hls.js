@@ -2218,8 +2218,8 @@ export default class BaseStreamController
         const fragParts = this.levels[frag.level].details?.partList?.filter(
           ({ fragment }) => fragment.sn === frag.sn,
         );
-        if (gapTagEncountered && !fragParts?.some(({ gap }) => gap)) {
-          fragParts?.forEach((fragPart) => {
+        if (gapTagEncountered && fragParts?.every(({ gap }) => !gap)) {
+          fragParts.forEach((fragPart) => {
             fragPart.gap = true;
           });
         }
